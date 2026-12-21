@@ -1,5 +1,7 @@
 use crate::paths::user_path;
-use crate::{BloomError, CleanCandidate, FileInfo, GrowthInfo, NodeInfo, SegmentInfo};
+use crate::{
+    BloomError, CategoryMatch, CleanCandidate, FileInfo, GrowthInfo, NodeInfo, SegmentInfo,
+};
 use crate::{FileKind, KindInfo, SearchHit};
 use diskbloom_core::{NodeId, ScanInfo, Scanner, Tree, clean, volume};
 use std::fs::File;
@@ -175,6 +177,18 @@ impl DiskTree {
             .into_iter()
             .map(CleanCandidate::from)
             .collect()
+    }
+
+    /// The Smart Clean category that an entry belongs to, also for entries inside a
+    /// candidate. Cheap: looks only at its ancestors.
+    pub fn category(&self, id: u32) -> Option<CategoryMatch> {
+        let t = self.read();
+        let (start, category) = clean::category_of(&t, id)?;
+        Some(CategoryMatch {
+            id: start,
+            category: category.id().to_owned(),
+            safe: category.is_safe(),
+        })
     }
 
     /// Drops an entry after it was deleted from disk; returns the bytes freed.

@@ -504,3 +504,48 @@ fn dot_cache_lists_each_tool_and_models_need_review() {
     ];
     assert_eq!(found(&r), want);
 }
+
+/// `category_of` must give the same answer as `find` for every entry of the tree.
+#[test]
+fn category_of_agrees_with_find() {
+    let (_d, r) = temp_root();
+    write_files(
+        &r,
+        &[
+            "h/code/app/package.json",
+            "h/code/app/src/main.js",
+            "h/code/app/node_modules/dep/index.js",
+            "h/code/notrust/target/keep",
+            "h/.nvm/versions/node/v20.11.0/lib/node_modules/npm/package.json",
+            "h/npm-prefix/lib/node_modules/cli/package.json",
+            "h/npm-prefix/lib/node_modules/cli/node_modules/y/i.js",
+            "h/apps/Some.app/Contents/app/package.json",
+            "h/apps/Some.app/Contents/app/node_modules/e/i.js",
+            "h/.cache/huggingface/token",
+            "h/.cache/huggingface/hub/models--org--big/blobs/x",
+            "h/Library/Caches/com.app.one/blob",
+            "h/Documents/notes.txt",
+        ],
+    );
+    let (home, system) = (r.join("h"), r.join("sys"));
+    let s = Scanner::new(&r, false).unwrap();
+    let tree = Tree::from_node(s.scan().unwrap(), r.clone());
+    let candidates = find_with_roots(&tree, Some(&home), &system);
+    assert_eq!(candidates.len(), 4);
+
+    let mut all = vec![tree.root()];
+    let mut next = 0;
+    while next < all.len() {
+        all.extend_from_slice(tree.children(all[next]));
+        next += 1;
+    }
+    for id in all {
+        let chain = tree.ancestors(id);
+        let want = candidates
+            .iter()
+            .find(|c| chain.contains(&c.id))
+            .map(|c| (c.id, c.category));
+        let got = category_with_roots(&tree, id, Some(&home), &system);
+        assert_eq!(got, want, "{}", tree.path(id).display());
+    }
+}

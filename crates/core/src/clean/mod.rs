@@ -18,7 +18,7 @@ mod tests;
 
 pub use category::Category;
 
-use crate::tree::{NodeId, Tree};
+use crate::tree::{Entry, NodeId, Tree};
 use crate::volume;
 use rules::{
     HOME_RULES, KEEP_HOME, Kind, NAME_RULES, PROTECTED_ABS, PROTECTED_HOME, PathRule, SYSTEM_RULES,
@@ -149,6 +149,46 @@ fn find_with_roots(tree: &Tree, home: Option<&Path>, system: &Path) -> Vec<Candi
     walk.out
 }
 
+/// The candidate that `id` is, or is inside of: the entry it starts at and its category.
+/// Uses `$HOME` from the environment. Looks only at the way from the root down to `id`,
+/// so it is cheap, and agrees with [`find`].
+pub fn category_of(tree: &Tree, id: NodeId) -> Option<(NodeId, Category)> {
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    category_with_roots(tree, id, home.as_deref(), Path::new("/"))
+}
+
+fn category_with_roots(
+    tree: &Tree,
+    id: NodeId,
+    home: Option<&Path>,
+    system: &Path,
+) -> Option<(NodeId, Category)> {
+    let rules = Rules::new(home, system);
+    let walk = Walk {
+        tree,
+        rules: &rules,
+        out: Vec::new(),
+    };
+    let mut names = !rules.is_protected(tree.root_path());
+    let mut parent = tree.root();
+    let mut parent_path = tree.root_path().to_path_buf();
+    for step in tree.ancestors(id).into_iter().skip(1) {
+        let e = tree.get(step)?;
+        let path = parent_path.join(&e.name);
+        names = walk.names_apply(names, e, &path);
+        if let Some(category) = walk.classify(step, parent, &parent_path, &path, names) {
+            // `find` leaves out empty candidates.
+            return (e.size > 0).then_some((step, category));
+        }
+        if e.is_dir && e.name == "node_modules" {
+            return None;
+        }
+        parent = step;
+        parent_path = path;
+    }
+    None
+}
+
 struct Walk<'a> {
     tree: &'a Tree,
     rules: &'a Rules,
@@ -156,13 +196,18 @@ struct Walk<'a> {
 }
 
 impl Walk<'_> {
+    /// Whether name rules apply to `e` at `path`, given whether they do in its parent.
+    fn names_apply(&self, in_parent: bool, e: &Entry, path: &Path) -> bool {
+        in_parent
+            && !self.rules.protected.contains(path)
+            // Electron apps ship a package.json and node_modules inside the bundle.
+            && !(e.is_dir && is_app_bundle(&e.name))
+    }
+
     /// `names`: whether name rules apply in this part of the tree.
     fn visit(&mut self, id: NodeId, parent: NodeId, parent_path: &Path, path: &Path, names: bool) {
         let Some(e) = self.tree.get(id) else { return };
-        let names = names
-            && !self.rules.protected.contains(path)
-            // Electron apps ship a package.json and node_modules inside the bundle.
-            && !(e.is_dir && is_app_bundle(&e.name));
+        let names = self.names_apply(names, e, path);
         if let Some(category) = self.classify(id, parent, parent_path, path, names) {
             if e.size > 0 {
                 self.out.push(Candidate {

@@ -116,6 +116,17 @@ impl From<core::clean::Candidate> for CleanCandidate {
     }
 }
 
+/// The Smart Clean category of an entry.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CategoryMatch {
+    /// The candidate: the entry itself or the ancestor that is removed as a whole.
+    pub id: u32,
+    /// Category id, e.g. `rust-build`.
+    pub category: String,
+    /// Regenerates on its own.
+    pub safe: bool,
+}
+
 /// A file in the largest-files and duplicates lists.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct FileInfo {
