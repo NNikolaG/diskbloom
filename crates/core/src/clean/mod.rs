@@ -20,7 +20,9 @@ pub use category::Category;
 
 use crate::tree::{NodeId, Tree};
 use crate::volume;
-use rules::{HOME_RULES, Kind, NAME_RULES, PROTECTED_ABS, PROTECTED_HOME, PathRule, SYSTEM_RULES};
+use rules::{
+    HOME_RULES, KEEP_HOME, Kind, NAME_RULES, PROTECTED_ABS, PROTECTED_HOME, PathRule, SYSTEM_RULES,
+};
 use std::collections::{HashMap, HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -54,6 +56,9 @@ impl Candidate {
 struct Rules {
     exact: HashMap<PathBuf, Category>,
     children: HashMap<PathBuf, &'static PathRule>,
+    /// Folders that a `Children` rule on their parent must not take whole: they contain
+    /// a place with a rule of its own, or are in [`KEEP_HOME`].
+    not_whole: HashSet<PathBuf>,
     /// Roots below which name rules do not apply.
     protected: HashSet<PathBuf>,
 }
@@ -66,6 +71,7 @@ impl Rules {
         let mut rules = Rules {
             exact: HashMap::new(),
             children: HashMap::new(),
+            not_whole: HashSet::new(),
             protected: PROTECTED_ABS
                 .iter()
                 .flat_map(|p| volume::both_forms(PathBuf::from(p)))
@@ -79,6 +85,9 @@ impl Rules {
         for rule in HOME_RULES {
             rules.add(rule, home.join(rule.path));
         }
+        for p in KEEP_HOME {
+            rules.not_whole.extend(volume::both_forms(home.join(p)));
+        }
         for p in PROTECTED_HOME {
             rules.protected.extend(volume::both_forms(home.join(p)));
         }
@@ -87,6 +96,8 @@ impl Rules {
 
     fn add(&mut self, rule: &'static PathRule, path: PathBuf) {
         for path in volume::both_forms(path) {
+            self.not_whole
+                .extend(path.ancestors().skip(1).map(Path::to_path_buf));
             match rule.kind {
                 Kind::Exact => {
                     self.exact.insert(path, rule.category);
@@ -195,7 +206,8 @@ impl Walk<'_> {
         // A folder with a `Children` rule of its own (~/Library/Caches/JetBrains) is
         // not taken whole by its parent's rule (~/Library/Caches); the walk goes on to
         // its children, so the more specific rule wins.
-        if self.rules.children.contains_key(path) {
+        // Likewise for a folder with a rule deeper inside (~/.cache/huggingface).
+        if self.rules.children.contains_key(path) || self.rules.not_whole.contains(path) {
             return None;
         }
         if let Some(rule) = self.rules.children.get(parent_path) {
@@ -204,7 +216,9 @@ impl Walk<'_> {
                     .extension()
                     .and_then(|x| x.to_str())
                     .is_some_and(|x| exts.iter().any(|want| want.eq_ignore_ascii_case(x))),
-                Kind::ChildDirsPrefix(prefix) => e.is_dir && e.name.starts_with(prefix),
+                Kind::ChildDirsPrefix(prefixes) => {
+                    e.is_dir && prefixes.iter().any(|p| e.name.starts_with(p))
+                }
                 Kind::Children | Kind::Exact => true,
             };
             if matches {

@@ -115,7 +115,7 @@
 "Safe to remove" = "Bezbedno za brisanje";
 "Rebuilt or re-downloaded automatically: builds, caches, logs." = "Samo se ponovo pravi ili preuzima: build-ovi, keševi, logovi.";
 "Review before removing" = "Pogledaj pre brisanja";
-"Emulators, virtual machines, backups, installers." = "Emulatori, virtuelne mašine, backup-i, instaleri.";
+"Emulators, virtual machines, AI models, backups, installers." = "Emulatori, virtuelne mašine, AI modeli, backup-i, instaleri.";
 "Looking for things to clean up…" = "Tražim šta može da se očisti…";
 "… and %@ more (%@). Checking the category includes them too." = "… i još %@ (%@). Čekiranje kategorije uključuje i njih.";
 "Clean up %@ items (%@)?" = "Očistiti %@ stavki (%@)?";
@@ -170,6 +170,8 @@
 "Package caches" = "Keševi paketa";
 "Node versions (nvm)" = "Node verzije (nvm)";
 "With their global packages. Check nvm ls first" = "Sa svojim globalnim paketima. Prvo proveri nvm ls";
+"AI models" = "AI modeli";
+"Hugging Face, LM Studio, PyTorch… Large to download again" = "Hugging Face, LM Studio, PyTorch… Ponovno preuzimanje je veliko";
 "JetBrains IDE caches" = "Keševi JetBrains IDE-a";
 "Caches and logs; the IDE rebuilds its indexes" = "Keševi i logovi; IDE ponovo pravi svoje indekse";
 "VS Code / Cursor caches" = "VS Code / Cursor keševi";

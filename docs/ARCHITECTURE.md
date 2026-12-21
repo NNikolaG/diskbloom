@@ -119,13 +119,16 @@ Rules live in `crates/core/src/clean/rules.rs`:
   DerivedData), every child of a folder (each cache in `~/Library/Caches`, each
   simulator), children with an extension (`.dmg` in Downloads) or child folders with a
   name prefix (nvm's `v20.11.0`). An exact rule wins; a folder with its own children
-  rule (`~/Library/Caches/JetBrains`) is never taken whole by its parent's rule.
+  rule (`~/Library/Caches/JetBrains`), or with a rule for something deeper inside
+  (`~/.cache/huggingface`), is never taken whole by its parent's rule. `KEEP_HOME` lists
+  folders that are never offered although such a rule covers them.
 
 Name rules never apply below protected roots (`~/Library`, `/Applications`, version
 managers such as `~/.nvm`, editor folders such as `~/.vscode`), inside `.app` bundles,
 or inside `node_modules`, so global packages and editor extensions are never offered.
 Each category is *safe* (regenerates by itself, preselected) or *review* (emulators,
-VMs, simulator runtimes, Node versions, backups, installers: listed, never preselected).
+VMs, simulator runtimes, Node versions, AI models, backups, installers: listed, never
+preselected).
 
 The app removes some categories with their own tool (`DiskbloomKit.CleanupMethod`):
 simulators with `xcrun simctl delete <UDID>` (only real UUIDs are accepted), simulator

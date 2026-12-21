@@ -90,7 +90,7 @@ struct CleanerView: View {
                         ForgottenProjects(items: forgotten) { selected = Set(forgotten.map(\.id)) }
                         section("Safe to remove", "Rebuilt or re-downloaded automatically: builds, caches, logs.",
                                 groups.filter(\.safe))
-                        section("Review before removing", "Emulators, virtual machines, backups, installers.",
+                        section("Review before removing", "Emulators, virtual machines, AI models, backups, installers.",
                                 groups.filter { !$0.safe })
                     }
                     .padding(16)

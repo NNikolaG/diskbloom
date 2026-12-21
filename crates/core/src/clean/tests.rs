@@ -453,3 +453,54 @@ fn delete_refuses_categories_that_need_their_tool() {
     assert!(delete(&c).is_err());
     assert!(r.join("runtime.dmg").exists());
 }
+
+#[test]
+fn dot_cache_lists_each_tool_and_models_need_review() {
+    let (_d, r) = temp_root();
+    write_files(
+        &r,
+        &[
+            "h/.cache/uv/wheels/x",
+            "h/.cache/gh/x",
+            "h/.cache/huggingface/hub/models--org--big/blobs/x",
+            "h/.cache/huggingface/hub/datasets--org--data/blobs/x",
+            "h/.cache/huggingface/datasets/org___data/x.arrow",
+            "h/.cache/lm-studio/models/org/model/x.gguf",
+            "h/.cache/torch/hub/checkpoints/resnet.pth",
+            "h/.cache/whisper/large-v3.pt",
+            // never offered: login tokens, settings, chats, uploads in progress
+            "h/.cache/huggingface/token",
+            "h/.cache/huggingface/stored_tokens",
+            "h/.cache/huggingface/accelerate/default_config.yaml",
+            "h/.cache/huggingface/hub/version.txt",
+            "h/.cache/lm-studio/conversations/1.json",
+            "h/.cache/lm-studio/config-presets/mine.json",
+            "h/.cache/rclone/vfs/remote/report.pages",
+            // a project synced through rclone is not a project here
+            "h/.cache/rclone/vfs/remote/js/package.json",
+            "h/.cache/rclone/vfs/remote/js/node_modules/x/i.js",
+            // lookalikes outside ~/.cache
+            "h/code/.cache/whisper/x",
+            "h/huggingface/hub/models--org--big/x",
+        ],
+    );
+    let want = vec![
+        row("h/.cache/gh", "app-cache", true),
+        row("h/.cache/huggingface/datasets", "ai-models", false),
+        row(
+            "h/.cache/huggingface/hub/datasets--org--data",
+            "ai-models",
+            false,
+        ),
+        row(
+            "h/.cache/huggingface/hub/models--org--big",
+            "ai-models",
+            false,
+        ),
+        row("h/.cache/lm-studio/models/org", "ai-models", false),
+        row("h/.cache/torch", "ai-models", false),
+        row("h/.cache/uv", "app-cache", true),
+        row("h/.cache/whisper", "ai-models", false),
+    ];
+    assert_eq!(found(&r), want);
+}
