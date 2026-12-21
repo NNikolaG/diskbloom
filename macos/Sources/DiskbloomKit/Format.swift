@@ -4,7 +4,8 @@ import Foundation
 public enum Format {
     /// Decimal units, like Finder: "1.5 GB".
     public static func bytes(_ value: UInt64) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(clamping: value), countStyle: .file)
+        // The formatter spells zero out ("Zero KB"), in English also next to Serbian text.
+        value == 0 ? "0 KB" : ByteCountFormatter.string(fromByteCount: Int64(clamping: value), countStyle: .file)
     }
 
     /// Short form for tight spaces such as the menu bar: "84 GB", "6.5 GB", "1.2 TB".

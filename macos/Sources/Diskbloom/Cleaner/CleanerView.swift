@@ -65,7 +65,7 @@ struct CleanerView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Smart Clean").font(.title2.bold())
-                if let groups {
+                if let groups, !groups.isEmpty {
                     let total = groups.reduce(0) { $0 + $1.size }
                     Text("Found \(Format.bytes(total)) in \(Format.count(groups.count)) categories")
                         .foregroundStyle(.secondary)

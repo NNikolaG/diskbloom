@@ -9,6 +9,10 @@ struct FormatTests {
         #expect(Format.percent(0, of: 10).hasPrefix("0"))
     }
 
+    @Test func zeroBytesIsANumber() {
+        #expect(Format.bytes(0) == "0 KB")
+    }
+
     @Test func homeIsAbbreviated() {
         #expect(CandidateLabel.abbreviatingHome("/Users/me/x", home: "/Users/me") == "~/x")
         #expect(CandidateLabel.abbreviatingHome("/Users/meow/x", home: "/Users/me") == "/Users/meow/x")

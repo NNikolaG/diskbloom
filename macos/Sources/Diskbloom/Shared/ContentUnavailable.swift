@@ -26,5 +26,8 @@ struct ContentUnavailable: View {
         } description: {
             message
         }
+        // On its own it can take only the size of its text, which leaves the header and
+        // footer of a sheet floating around it.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
