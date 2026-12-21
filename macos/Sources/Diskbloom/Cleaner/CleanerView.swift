@@ -65,7 +65,7 @@ struct CleanerView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Smart Clean").font(.title2.bold())
-                if let groups {
+                if let groups, !groups.isEmpty {
                     let total = groups.reduce(0) { $0 + $1.size }
                     Text("Found \(Format.bytes(total)) in \(Format.count(groups.count)) categories")
                         .foregroundStyle(.secondary)
@@ -90,7 +90,7 @@ struct CleanerView: View {
                         ForgottenProjects(items: forgotten) { selected = Set(forgotten.map(\.id)) }
                         section("Safe to remove", "Rebuilt or re-downloaded automatically: builds, caches, logs.",
                                 groups.filter(\.safe))
-                        section("Review before removing", "Emulators, virtual machines, backups, installers.",
+                        section("Review before removing", "Emulators, virtual machines, AI models, backups, installers.",
                                 groups.filter { !$0.safe })
                     }
                     .padding(16)

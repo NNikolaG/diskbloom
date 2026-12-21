@@ -28,7 +28,7 @@ Command Line Tools.
 - Public items have doc comments; fallible functions document `# Errors`.
 - New Smart Clean targets go in `crates/core/src/clean/rules.rs`. A new category also
   needs an entry in `Category` (`clean/category.rs`), in `CategoryInfo` on the Swift
-  side and in the README table.
+  side, a text in `FolderGuide.categories` and a row in the README table.
 
 ## Swift (`macos/`)
 
@@ -41,6 +41,8 @@ Command Line Tools.
 - User-facing text is English and must have a Serbian translation in
   `macos/Resources/sr.lproj/Localizable.strings` (the key is the English text;
   interpolated values become `%@`).
+- "What is this?" texts are in `DiskbloomKit/FolderGuide+Entries.swift`. Adding a folder
+  takes one entry and its translations.
 - Icon-only buttons need an accessibility label (`IconButton` does this).
 
 ## Commits and pull requests

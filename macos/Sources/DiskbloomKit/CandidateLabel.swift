@@ -3,7 +3,7 @@ import Foundation
 /// Readable names for Smart Clean candidates.
 public enum CandidateLabel {
     /// A simulator becomes "iPhone 15 Pro · iOS 17.2", an Android emulator "Pixel 8",
-    /// anything else its path with `~` for the home folder.
+    /// a Hugging Face download "org/model", anything else its path with `~` for the home folder.
     public static func make(category: String, path: String, home: String) -> String {
         switch category {
         case "simulators":
@@ -11,10 +11,19 @@ public enum CandidateLabel {
         case "android-emulators":
             return URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
                 .replacing("_", with: " ")
+        case "ai-models":
+            if let name = huggingFaceName(URL(fileURLWithPath: path).lastPathComponent) { return name }
         default:
             break
         }
         return abbreviatingHome(path, home: home)
+    }
+
+    /// `models--org--name` → `org/name`; `nil` for other folder names.
+    static func huggingFaceName(_ folder: String) -> String? {
+        let parts = folder.components(separatedBy: "--")
+        guard parts.count > 1, ["models", "datasets", "spaces"].contains(parts[0]) else { return nil }
+        return parts.dropFirst().joined(separator: "/")
     }
 
     /// `/Users/me/x` → `~/x`.

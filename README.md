@@ -14,6 +14,8 @@ Rust scanning engine, native SwiftUI app · English and Serbian</p>
 - **Sunburst map**: rings are depth, angle is size. Click to zoom in, click the center to go back.
 - **Trash list**: queue items while browsing, see the total, move everything to the Trash in one step.
 - **Smart Clean**: build folders, package and app caches, Xcode data, simulators, emulators, VMs, old installers.
+- **What is this?** Right-click a folder to see what it is for, which app it belongs to and what happens if you delete it. Built in, works offline.
+- **Leftovers of removed apps** in Smart Clean: data in `~/Library` whose app is no longer installed.
 - **Largest files** with when you last opened them, and **duplicates** (size → partial hash → full BLAKE3 hash).
 - **File types**: how much is video, images, audio, archives, documents, code, apps and system files, with the largest of each.
 - **Search** the scan by name (ignoring case and diacritics); a folder result opens on the map.
@@ -223,7 +225,7 @@ category with `-c`.
 <summary><b>What Smart Clean looks for, and what it never touches</b></summary>
 
 **Safe** categories regenerate on their own and are preselected. **Review** categories
-(emulators, VMs, simulator runtimes, Node versions, backups, installers) are listed but
+(emulators, VMs, simulator runtimes, Node versions, AI models, backups, installers) are listed but
 never preselected.
 
 Project rules (`node_modules`, `target/`, `build/`, `.venv`…) only apply to your own
@@ -253,13 +255,19 @@ extensions are therefore never offered for removal.
 | `vms` | Docker Desktop disk, UTM, Parallels and VMware VMs | review |
 | `pkg-cache` | Homebrew, pip, Yarn, pnpm, CocoaPods, npm, Cargo, Gradle, Maven, Go, NuGet, Bun caches | safe |
 | `node-versions` | each Node version installed by nvm (`~/.nvm/versions/node/v*`), with its global packages | review |
+| `ai-models` | downloaded models and datasets in `~/.cache`: Hugging Face (each one), LM Studio, PyTorch, Whisper, CLIP, GPT4All, ModelScope | review |
 | `jetbrains-cache` | each IDE version in `~/Library/Caches/JetBrains` and `~/Library/Logs/JetBrains` | safe |
 | `editor-cache` | VS Code and Cursor `Cache`, `CachedData`, `Code Cache`, `GPUCache`, `logs` (and VS Code's `CachedExtensionVSIXs`) in `~/Library/Application Support`; never extensions, `User` settings or `workspaceStorage` | safe |
-| `app-cache` | each folder in `~/Library/Caches`, and `~/.cache` | safe |
+| `app-cache` | each folder in `~/Library/Caches` and `~/.cache` | safe |
 | `logs` | each item in `~/Library/Logs` | safe |
 | `ios-backups` | each iPhone/iPad backup in MobileSync | review |
 | `installers` | `.dmg`, `.pkg`, `.iso`, `.xip` in `~/Downloads` | review |
 | `trash` | `~/.Trash`, `~/.local/share/Trash` | review |
+| leftovers of removed apps (only in the app) | folders of 1 MB or more in `~/Library/Application Support`, `Containers`, `HTTPStorages`, `Saved Application State` and `WebKit` that are named with the identifier of an app that isn't installed | review |
+
+Leftovers are matched carefully: a folder is left out if anything from the same maker is
+installed, and folders with plain names such as `Google` are never listed. It can still be
+wrong, for example for an app on a disk that isn't connected, so look before you delete.
 
 </details>
 

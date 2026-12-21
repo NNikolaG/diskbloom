@@ -78,6 +78,7 @@ struct ChildRow: View {
 
     @ViewBuilder private func contextMenu(collected: Bool) -> some View {
         if node.hasChildren { Button("Open") { open() } }
+        if node.isDir { Button("What is this?") { model.explain(node.id) } }
         Button("Quick Look") { model.quickLook(node.id) }
         Button(collected ? LocalizedStringKey("Remove from Trash list") : "Add to Trash list") {
             model.toggleCollect(node.id)

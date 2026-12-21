@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Title, description and icon for each Rust category id.
+/// Title, description and icon for each Rust category id, and for `app-leftovers`, which
+/// the app finds itself because it needs the list of installed apps.
 enum CategoryInfo {
     struct Meta {
         let title: LocalizedStringKey
@@ -29,11 +30,13 @@ enum CategoryInfo {
         case "vms": return Meta(title: "Virtual machines", detail: "Docker, UTM, Parallels, VMware", icon: "server.rack")
         case "pkg-cache": return Meta(title: "Package caches", detail: "Homebrew, npm, pip, Cargo, Gradle…", icon: "shippingbox")
         case "node-versions": return Meta(title: "Node versions (nvm)", detail: "With their global packages. Check nvm ls first", icon: "cube.box")
+        case "ai-models": return Meta(title: "AI models", detail: "Hugging Face, LM Studio, PyTorch… Large to download again", icon: "brain")
         case "jetbrains-cache": return Meta(title: "JetBrains IDE caches", detail: "Caches and logs; the IDE rebuilds its indexes", icon: "hammer.circle")
         case "editor-cache": return Meta(title: "VS Code / Cursor caches", detail: "Caches and logs; extensions and settings are kept", icon: "curlybraces.square")
-        case "app-cache": return Meta(title: "App caches", detail: "~/Library/Caches", icon: "tray.full")
+        case "app-cache": return Meta(title: "App caches", detail: "~/Library/Caches, ~/.cache", icon: "tray.full")
         case "logs": return Meta(title: "Logs", detail: "~/Library/Logs", icon: "doc.plaintext")
         case "ios-backups": return Meta(title: "iPhone / iPad backups", detail: "Check that you don't need them", icon: "iphone")
+        case "app-leftovers": return Meta(title: "Leftovers of removed apps", detail: "The app doesn't seem to be installed. Check before removing", icon: "app.dashed")
         case "installers": return Meta(title: "Installers", detail: ".dmg, .pkg, .iso in Downloads", icon: "arrow.down.doc")
         case "trash": return Meta(title: "Trash", detail: "Files you already deleted", icon: "trash")
         default: return Meta(title: LocalizedStringKey(id), detail: "", icon: "folder")

@@ -65,8 +65,8 @@ pub(super) enum Kind {
     Children,
     /// Children with one of these extensions (without the dot, any case).
     ChildrenExt(&'static [&'static str]),
-    /// Child folders (not files) whose name starts with this prefix.
-    ChildDirsPrefix(&'static str),
+    /// Child folders (not files) whose name starts with one of these prefixes.
+    ChildDirsPrefix(&'static [&'static str]),
 }
 
 /// Matches a known location: relative to `$HOME` in [`HOME_RULES`], absolute in
@@ -87,9 +87,9 @@ const fn at(path: &'static str, kind: Kind, category: Category) -> PathRule {
 
 /// Precedence, from strongest:
 /// 1. `Exact` rules: `Library/Caches/Homebrew` is a package cache;
-/// 2. a folder that has its own `Children` rule is never matched by its parent's:
-///    `Library/Caches/JetBrains` is not one app cache, each IDE version in it is a
-///    cache of one IDE version;
+/// 2. a folder that has its own `Children` rule, or a rule for something inside it, is
+///    never matched by its parent's: `Library/Caches/JetBrains` is not one app cache,
+///    each IDE version in it is a cache of one IDE version;
 /// 3. the parent's `Children` rule: every other child of `Library/Caches` is an
 ///    app cache.
 #[rustfmt::skip]
@@ -131,7 +131,7 @@ pub(super) const HOME_RULES: &[PathRule] = &[
     // App caches and logs
     // Node versions installed by nvm: v18.20.4, v20.11.0… Each one holds its global
     // packages in lib/node_modules; those go with the version, never on their own.
-    at(".nvm/versions/node", Kind::ChildDirsPrefix("v"), NodeVersions),
+    at(".nvm/versions/node", Kind::ChildDirsPrefix(&["v"]), NodeVersions),
     // JetBrains IDEs: <Product><version> per IDE, e.g. IntelliJIdea2025.2
     at("Library/Caches/JetBrains", Kind::Children, JetBrainsCache),
     at("Library/Logs/JetBrains", Kind::Children, JetBrainsCache),
@@ -150,7 +150,20 @@ pub(super) const HOME_RULES: &[PathRule] = &[
     at("Library/Application Support/Cursor/logs", Kind::Exact, EditorCache),
     // App caches and logs
     at("Library/Caches", Kind::Children, AppCache),
-    at(".cache", Kind::Exact, AppCache),
+    // Each tool's cache on its own. Downloaded models are here too: they can take tens
+    // of gigabytes to download again, so they are listed for review. A folder with a
+    // rule for something inside it is not taken whole, which keeps what is next to the
+    // models: Hugging Face's login token, LM Studio's chats and presets.
+    at(".cache", Kind::Children, AppCache),
+    at(".cache/huggingface/hub", Kind::ChildDirsPrefix(&["models--", "datasets--", "spaces--"]), AiModels),
+    at(".cache/huggingface/datasets", Kind::Exact, AiModels),
+    at(".cache/huggingface/xet", Kind::Exact, AiModels),
+    at(".cache/lm-studio/models", Kind::Children, AiModels),
+    at(".cache/modelscope/hub", Kind::Exact, AiModels),
+    at(".cache/torch", Kind::Exact, AiModels),
+    at(".cache/whisper", Kind::Exact, AiModels),
+    at(".cache/clip", Kind::Exact, AiModels),
+    at(".cache/gpt4all", Kind::Exact, AiModels),
     // Each log folder on its own, so Library/Logs/JetBrains can have its own category.
     at("Library/Logs", Kind::Children, Logs),
     // Worth a look before deleting
@@ -158,6 +171,12 @@ pub(super) const HOME_RULES: &[PathRule] = &[
     at("Downloads", Kind::ChildrenExt(&["dmg", "pkg", "iso", "xip"]), Installers),
     at(".Trash", Kind::Exact, Trash),
     at(".local/share/Trash", Kind::Exact, Trash),
+];
+
+/// Relative to `$HOME`: never offered, although a `Children` rule covers their parent.
+pub(super) const KEEP_HOME: &[&str] = &[
+    // With `--vfs-cache-mode writes`, files that are not uploaded yet exist only here.
+    ".cache/rclone",
 ];
 
 /// Absolute locations outside `$HOME`, matched like [`HOME_RULES`].
@@ -169,7 +188,7 @@ pub(super) const SYSTEM_RULES: &[PathRule] = &[
     // not scanned. The app removes them with `xcrun simctl runtime delete`; the Inbox
     // folder and images.plist next to them are not matched.
     at("/Library/Developer/CoreSimulator/Images", Kind::ChildrenExt(&["dmg"]), SimRuntimes),
-    at("/Library/Developer/CoreSimulator/Cryptex/Images/bundle", Kind::ChildDirsPrefix("SimRuntimeBundle-"), SimRuntimes),
+    at("/Library/Developer/CoreSimulator/Cryptex/Images/bundle", Kind::ChildDirsPrefix(&["SimRuntimeBundle-"]), SimRuntimes),
 ];
 
 /// Name rules (`node_modules`, `target`, `build`…) never apply below these: they hold
@@ -191,6 +210,7 @@ pub(super) const PROTECTED_ABS: &[&str] = &[
 pub(super) const PROTECTED_HOME: &[&str] = &[
     "Library",
     "Applications",
+    ".cache",
     // Node version managers and global installs
     ".nvm",
     ".fnm",

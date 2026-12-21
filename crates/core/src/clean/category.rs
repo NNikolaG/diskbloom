@@ -24,6 +24,7 @@ pub enum Category {
     Vms,
     PkgCache,
     NodeVersions,
+    AiModels,
     JetBrainsCache,
     EditorCache,
     AppCache,
@@ -35,7 +36,7 @@ pub enum Category {
 
 impl Category {
     /// Every category, in display order.
-    pub const ALL: [Category; 26] = [
+    pub const ALL: [Category; 27] = [
         Self::RustBuild,
         Self::NodeDeps,
         Self::JsBuild,
@@ -55,6 +56,7 @@ impl Category {
         Self::Vms,
         Self::PkgCache,
         Self::NodeVersions,
+        Self::AiModels,
         Self::JetBrainsCache,
         Self::EditorCache,
         Self::AppCache,
@@ -86,6 +88,7 @@ impl Category {
             Self::Vms => "vms",
             Self::PkgCache => "pkg-cache",
             Self::NodeVersions => "node-versions",
+            Self::AiModels => "ai-models",
             Self::JetBrainsCache => "jetbrains-cache",
             Self::EditorCache => "editor-cache",
             Self::AppCache => "app-cache",
@@ -119,7 +122,7 @@ impl Category {
 
     /// Safe categories regenerate on their own (builds, caches) and may be removed
     /// without looking. The others (emulators, VMs, simulator runtimes, Node versions,
-    /// backups, installers) need review.
+    /// downloaded AI models, backups, installers) need review.
     pub const fn is_safe(self) -> bool {
         !matches!(
             self,
@@ -131,6 +134,7 @@ impl Category {
                 | Self::AndroidImages
                 | Self::Vms
                 | Self::NodeVersions
+                | Self::AiModels
                 | Self::IosBackups
                 | Self::Installers
                 | Self::Trash
@@ -169,7 +173,11 @@ mod tests {
 
     #[test]
     fn installed_tools_need_review() {
-        for c in [Category::NodeVersions, Category::SimRuntimes] {
+        for c in [
+            Category::NodeVersions,
+            Category::SimRuntimes,
+            Category::AiModels,
+        ] {
             assert!(!c.is_safe(), "{c} must never be preselected");
         }
         for c in [Category::JetBrainsCache, Category::EditorCache] {

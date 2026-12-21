@@ -63,7 +63,11 @@ struct FileRow: View {
             if let onOpen { onOpen() } else { model.quickLook(file.id) }
         }
         .contextMenu {
-            if let onOpen { Button("Show on Map", action: onOpen) }
+            // Only folders open on the map.
+            if let onOpen {
+                Button("Show on Map", action: onOpen)
+                Button("What is this?") { model.explain(file.id) }
+            }
             Button("Quick Look") { model.quickLook(file.id) }
             Button("Show in Finder") { model.revealInFinder(file.id) }
             Button(collected ? LocalizedStringKey("Remove from Trash list") : "Add to Trash list") {

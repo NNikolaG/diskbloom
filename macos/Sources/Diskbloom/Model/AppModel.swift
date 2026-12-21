@@ -50,6 +50,8 @@ final class AppModel {
     /// Moving to the Trash: items done and total; `nil` when idle.
     var trashProgress: (done: Int, total: Int)?
     var showCleaner = false
+    /// The folder shown in "What is this?".
+    var explained: ExplainedItem?
     /// Result of the last duplicate search; `nil` if none ran for this scan.
     var dupeGroups: [DupGroupInfo]?
     var alert: String?
@@ -261,6 +263,7 @@ final class AppModel {
         case nil: break
         }
         if let query = launchOptions.searchQuery { searchQuery = query }
+        if let path = launchOptions.explainPath, let id = tree?.find(path: path) { explain(id) }
         if launchOptions.demoCollector, let first = children.first { collect(first.id) }
     }
 }

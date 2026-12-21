@@ -78,7 +78,8 @@ macos/Sources
   DiskbloomFFI/        generated Swift bindings (build.sh)
   DiskbloomKit/        logic without UI: Shell, CleanupMethod, SimulatorRuntimeList,
                        TimeMachineSnapshot, Format, CandidateLabel, LaunchOptions,
-                       LowSpaceAlert, APFSClones
+                       LowSpaceAlert, APFSClones, FolderGuide ("What is this?"),
+                       InstalledApps, AppLeftovers
                        (tested by swift test)
   Diskbloom/
     App/               entry point, window, menu commands
@@ -88,7 +89,7 @@ macos/Sources
     MenuBar/           menu bar item: DiskStatus (free space, refreshed every minute), its window
     Settings/          the Settings window and its two preferences
     Sidebar/ Overview/ Map/ Collector/ Cleaner/ LargestFiles/ Duplicates/ Types/
-    Search/ Snapshots/
+    Search/ Snapshots/ Explain/
     Shared/            small reusable views
 ```
 
@@ -119,13 +120,16 @@ Rules live in `crates/core/src/clean/rules.rs`:
   DerivedData), every child of a folder (each cache in `~/Library/Caches`, each
   simulator), children with an extension (`.dmg` in Downloads) or child folders with a
   name prefix (nvm's `v20.11.0`). An exact rule wins; a folder with its own children
-  rule (`~/Library/Caches/JetBrains`) is never taken whole by its parent's rule.
+  rule (`~/Library/Caches/JetBrains`), or with a rule for something deeper inside
+  (`~/.cache/huggingface`), is never taken whole by its parent's rule. `KEEP_HOME` lists
+  folders that are never offered although such a rule covers them.
 
 Name rules never apply below protected roots (`~/Library`, `/Applications`, version
 managers such as `~/.nvm`, editor folders such as `~/.vscode`), inside `.app` bundles,
 or inside `node_modules`, so global packages and editor extensions are never offered.
 Each category is *safe* (regenerates by itself, preselected) or *review* (emulators,
-VMs, simulator runtimes, Node versions, backups, installers: listed, never preselected).
+VMs, simulator runtimes, Node versions, AI models, backups, installers: listed, never
+preselected).
 
 The app removes some categories with their own tool (`DiskbloomKit.CleanupMethod`):
 simulators with `xcrun simctl delete <UDID>` (only real UUIDs are accepted), simulator
@@ -133,3 +137,17 @@ runtimes with `xcrun simctl runtime delete <identifier>` (the identifier comes f
 `simctl runtime list -j`, matched by the image path; `clean::delete` refuses them), Android
 emulators together with their `.ini`, the Docker disk image never (the app offers
 `docker system prune` instead), and the Trash by emptying it through Finder.
+
+## "What is this?" and leftovers
+
+`FolderGuide` explains a folder from, in this order: a built-in entry for exactly that
+place, its Smart Clean category (`clean::category_of`, the same rules as Smart Clean), the
+nearest known folder above it, app data in `~/Library`, and well-known names such as
+`.git`. Otherwise it says that it does not know. The texts are in
+`FolderGuide+Entries.swift`; tests check that each one is translated and that every Rust
+category has one.
+
+`InstalledApps` reads the identifiers of apps in the Applications folders and the names of
+launchd jobs, and asks Launch Services about the rest. `AppLeftovers` uses it to find data
+of removed apps. This is in Swift, not in the Rust rules, because it needs macOS to know
+what is installed; `bloom clean` therefore does not list leftovers.
