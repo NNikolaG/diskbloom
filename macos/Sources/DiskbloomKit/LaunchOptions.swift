@@ -18,6 +18,8 @@ public struct LaunchOptions: Sendable, Equatable {
     public var view: View?
     /// `DISKBLOOM_SEARCH=text`: search the scan for this name.
     public var searchQuery: String?
+    /// `DISKBLOOM_EXPLAIN=/path`: open "What is this?" for this folder of the scan.
+    public var explainPath: String?
     /// `DISKBLOOM_DEMO=1`: put one item in the Trash list.
     public var demoCollector = false
 
@@ -28,6 +30,7 @@ public struct LaunchOptions: Sendable, Equatable {
         overviewPath = environment["DISKBLOOM_OVERVIEW"].flatMap { $0.hasPrefix("/") ? $0 : nil }
         view = environment["DISKBLOOM_MODE"].flatMap(View.init(rawValue:))
         searchQuery = environment["DISKBLOOM_SEARCH"].flatMap { $0.isEmpty ? nil : $0 }
+        explainPath = environment["DISKBLOOM_EXPLAIN"].flatMap { $0.isEmpty ? nil : $0 }
         demoCollector = environment["DISKBLOOM_DEMO"] != nil
     }
 

@@ -78,7 +78,8 @@ macos/Sources
   DiskbloomFFI/        generated Swift bindings (build.sh)
   DiskbloomKit/        logic without UI: Shell, CleanupMethod, SimulatorRuntimeList,
                        TimeMachineSnapshot, Format, CandidateLabel, LaunchOptions,
-                       LowSpaceAlert, APFSClones
+                       LowSpaceAlert, APFSClones, FolderGuide ("What is this?"),
+                       InstalledApps, AppLeftovers
                        (tested by swift test)
   Diskbloom/
     App/               entry point, window, menu commands
@@ -88,7 +89,7 @@ macos/Sources
     MenuBar/           menu bar item: DiskStatus (free space, refreshed every minute), its window
     Settings/          the Settings window and its two preferences
     Sidebar/ Overview/ Map/ Collector/ Cleaner/ LargestFiles/ Duplicates/ Types/
-    Search/ Snapshots/
+    Search/ Snapshots/ Explain/
     Shared/            small reusable views
 ```
 
@@ -136,3 +137,17 @@ runtimes with `xcrun simctl runtime delete <identifier>` (the identifier comes f
 `simctl runtime list -j`, matched by the image path; `clean::delete` refuses them), Android
 emulators together with their `.ini`, the Docker disk image never (the app offers
 `docker system prune` instead), and the Trash by emptying it through Finder.
+
+## "What is this?" and leftovers
+
+`FolderGuide` explains a folder from, in this order: a built-in entry for exactly that
+place, its Smart Clean category (`clean::category_of`, the same rules as Smart Clean), the
+nearest known folder above it, app data in `~/Library`, and well-known names such as
+`.git`. Otherwise it says that it does not know. The texts are in
+`FolderGuide+Entries.swift`; tests check that each one is translated and that every Rust
+category has one.
+
+`InstalledApps` reads the identifiers of apps in the Applications folders and the names of
+launchd jobs, and asks Launch Services about the rest. `AppLeftovers` uses it to find data
+of removed apps. This is in Swift, not in the Rust rules, because it needs macOS to know
+what is installed; `bloom clean` therefore does not list leftovers.

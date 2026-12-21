@@ -19,6 +19,7 @@ struct ContentView: View {
             .toolbar { toolbar }
         }
         .sheet(isPresented: $model.showCleaner) { CleanerView().environment(model) }
+        .sheet(item: $model.explained) { ExplanationView(item: $0).environment(model) }
         .quickLookPreview($model.previewURL)
         .alert("Diskbloom", isPresented: $model.isShowingAlert) {
             Button("OK") { model.alert = nil }

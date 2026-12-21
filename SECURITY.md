@@ -13,7 +13,8 @@ Diskbloom usually runs with **Full Disk Access**, so it is designed to be boring
 - **No network access.** The app and the CLI contain no networking code. Nothing about your
   files leaves your Mac.
 - **Reads metadata, not contents.** Scanning only reads file names and sizes (`lstat`). File
-  contents are read only by the duplicate finder, to hash files of identical size locally.
+  contents are read only by the duplicate finder, to hash files of identical size locally, and
+  from the `Info.plist` of installed apps, to tell whose data a folder holds.
 - **Never follows symlinks**, neither while scanning nor while deleting.
 - **Deletes only what you confirm.** Everything goes to the macOS Trash (you can put it back),
   except iOS simulators and simulator runtimes (`xcrun simctl delete`, `xcrun simctl runtime

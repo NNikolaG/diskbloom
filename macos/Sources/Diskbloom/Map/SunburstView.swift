@@ -64,7 +64,8 @@ struct SunburstView: View {
     }
 
     @ViewBuilder private var contextMenu: some View {
-        if let id = model.hovered?.id {
+        if let segment = model.hovered, let id = segment.id {
+            if segment.isDir { Button("What is this?") { model.explain(id) } }
             Button(model.collectedIDs.contains(id) ? LocalizedStringKey("Remove from Trash list") : "Add to Trash list") {
                 model.toggleCollect(id)
             }

@@ -32,7 +32,10 @@ extension AppModel {
     /// Computed off the main thread; large trees can have tens of thousands of candidates.
     func loadCleanCandidates() async -> [CleanCandidate] {
         guard let tree else { return [] }
-        return await Task.detached(priority: .userInitiated) { tree.cleanCandidates() }.value
+        return await Task.detached(priority: .userInitiated) {
+            let candidates = tree.cleanCandidates()
+            return candidates + Self.leftovers(in: tree, besides: candidates)
+        }.value
     }
 
     /// Removes Smart Clean candidates, each with the right tool (see `CleanupMethod`).

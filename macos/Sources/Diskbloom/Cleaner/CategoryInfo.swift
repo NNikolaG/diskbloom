@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Title, description and icon for each Rust category id.
+/// Title, description and icon for each Rust category id, and for `app-leftovers`, which
+/// the app finds itself because it needs the list of installed apps.
 enum CategoryInfo {
     struct Meta {
         let title: LocalizedStringKey
@@ -35,6 +36,7 @@ enum CategoryInfo {
         case "app-cache": return Meta(title: "App caches", detail: "~/Library/Caches, ~/.cache", icon: "tray.full")
         case "logs": return Meta(title: "Logs", detail: "~/Library/Logs", icon: "doc.plaintext")
         case "ios-backups": return Meta(title: "iPhone / iPad backups", detail: "Check that you don't need them", icon: "iphone")
+        case "app-leftovers": return Meta(title: "Leftovers of removed apps", detail: "The app doesn't seem to be installed. Check before removing", icon: "app.dashed")
         case "installers": return Meta(title: "Installers", detail: ".dmg, .pkg, .iso in Downloads", icon: "arrow.down.doc")
         case "trash": return Meta(title: "Trash", detail: "Files you already deleted", icon: "trash")
         default: return Meta(title: LocalizedStringKey(id), detail: "", icon: "folder")
